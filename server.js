@@ -2,6 +2,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const admisionesRoutes = require('./routes/admisiones'); 
+
 
 dotenv.config();
 
@@ -11,6 +13,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
 
 // Conexión a MongoDB
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/unac_inscripcion', {
@@ -31,6 +34,7 @@ app.use('/api/aspirantes', require('./routes/aspirantes'));
 app.use('/api/admisiones', require('./routes/admisiones'));
 app.use('/api/coordinadores', require('./routes/coordinadores'));
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/admisiones', admisionesRoutes);
 
 // Ruta de prueba
 app.get('/api/test', (req, res) => {

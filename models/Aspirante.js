@@ -20,21 +20,56 @@ const AspiranteSchema = new mongoose.Schema({
   telefono: { type: String, required: true },
   direccion: { type: String, required: true },
   ciudad: { type: String, required: true },
-  programaInteres: { type: String, required: true },
+  
+  // CAMPO ACTUALIZADO: Cambiado de programaInteres a programa para consistencia
+  programa: { 
+    type: String, 
+    required: true,
+    enum: ['Medicina', 'Derecho', 'Ingeniería', 'Administración', 'Arquitectura', 'Psicología', 'Enfermería', 'Contaduría'] 
+  },
+  
   nivelFormacion: { type: String, required: true },
   documentos: [DocumentoSchema],
-  estadoPago: { type: String, enum: ['pendiente', 'completado', 'verificado'], default: 'pendiente' },
+  
+  // CAMPO ACTUALIZADO: Añadido montoInscripcion para cálculos de ingresos
+  montoInscripcion: { 
+    type: Number, 
+    default: 200 // Valor por defecto, ajustable según necesidades
+  },
+  
+  // CAMPO ACTUALIZADO: Cambiado de estadoPago a pagoCompleto para consistencia
+  pagoCompleto: { 
+    type: Boolean, 
+    default: false 
+  },
+  
   comprobantePago: String,
+  
+  // CAMPO ACTUALIZADO: Simplificado y renombrado para consistencia
+  estado: { 
+    type: String, 
+    enum: ['pendiente', 'revision', 'entrevista_agendada', 'aceptado', 'rechazado'], 
+    default: 'pendiente' 
+  },
+  
+  // Campos originales mantenidos pero puedes considerar si son necesarios
   estadoInscripcion: { 
     type: String, 
     enum: ['registro', 'documentacion', 'pago', 'revision', 'entrevista', 'aceptado', 'rechazado'], 
     default: 'registro' 
   },
+  
   fechaRegistro: { type: Date, default: Date.now },
   fechaActualizacion: { type: Date, default: Date.now },
   observacionesAdmisiones: String,
   resultadoEntrevista: String,
   calificacionEntrevista: Number
+});
+
+// Middleware para actualizar fechaActualizacion antes de guardar
+AspiranteSchema.pre('save', function(next) {
+  this.fechaActualizacion = Date.now();
+  next();
 });
 
 module.exports = mongoose.model('Aspirante', AspiranteSchema);
